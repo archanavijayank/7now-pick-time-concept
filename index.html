@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7NOW pick-time accuracy: problem, evidence and proposal (concept)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1b1b1b; background: #f6f4ef; line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 32px 56px; display: flex; flex-direction: column; gap: 24px; }
+  button { font: inherit; cursor: pointer; }
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tab { padding: 12px 18px; border-radius: 12px; border: 1px solid #1b1b1b; background: #fff; color: #1b1b1b; font-weight: 700; font-size: 15px; }
+  .tab.on { background: #1b1b1b; color: #fff; }
+  .card { background: #fff; border: 1px solid #e5e1d8; border-radius: 16px; padding: 26px; }
+  .memo { display: flex; flex-direction: column; gap: 18px; font-size: 15px; color: #262626; }
+  .memo h2 { margin: 0 0 6px; font-size: 17px; }
+  .memo p { margin: 0 0 6px; }
+  .memo ol { margin: 0; padding-left: 20px; }
+  .src { font-size: 13px; color: #6b6b6b; border-top: 1px solid #e5e1d8; padding-top: 14px; }
+  .src p { margin: 0 0 4px; }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .panel { background: #fff; border: 1px solid #d9d4c8; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .label { font-size: 13px; font-weight: 700; color: #6b6b6b; letter-spacing: .04em; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .sub { font-size: 12px; color: #6b6b6b; }
+  .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #1b1b1b; background: #fff; color: #1b1b1b; font-weight: 600; font-size: 14px; }
+  .btn-s { padding: 6px 10px; border-radius: 8px; border: 1px solid #1b1b1b; background: #fff; font-weight: 600; font-size: 12px; }
+  .btn-go { padding: 6px 10px; border-radius: 8px; border: 0; background: #00703c; color: #fff; font-weight: 700; font-size: 12px; }
+  .btn-accept { padding: 6px 12px; border-radius: 8px; border: 0; background: #1f4f8a; color: #fff; font-weight: 700; font-size: 13px; }
+  .btn-decline { padding: 6px 12px; border-radius: 8px; border: 1px solid #1b1b1b; background: #fff; font-weight: 700; font-size: 13px; }
+  .list { display: flex; flex-direction: column; max-height: 600px; overflow: auto; }
+  .cust-list { max-height: 640px; overflow: auto; border-top: 1px solid #eee8dc; }
+  .sheet { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(520px, 92vw); z-index: 50; box-shadow: 0 12px 40px rgba(0,0,0,.35); background: #1b1b1b; color: #f6f4ef; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet button { padding: 10px 14px; border-radius: 10px; border: 0; font-weight: 700; color: #fff; }
+  .sheet .plain { background: transparent; color: #cfcac0; text-decoration: underline; font-size: 13px; padding: 2px 0; font-weight: 400; }
+  .complete { padding: 12px 14px; border-radius: 12px; border: 0; color: #fff; font-weight: 700; font-size: 15px; width: 100%; }
+  .hidden { display: none !important; }
+  .ctl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 15px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } .sheet { width: 92vw; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <div class="sub">Product concept · 7-Eleven North America · December 2026</div>
+    <div class="sub" style="color:#3d3d3d">Concept prototype for a job application. Not an official 7-Eleven or 7NOW product, and not affiliated with 7-Eleven.</div>
+    <h1 style="margin:0;font-size:34px;line-height:1.15;letter-spacing:-0.01em">7NOW pick-time accuracy: problem, evidence and proposal</h1>
+  </header>
+
+  <div class="tabs">
+    <button class="tab" id="tab-doc">1 · Product memo</button>
+    <button class="tab" id="tab-proto">2 · Prototype</button>
+  </div>
+
+  <!-- MEMO -->
+  <section id="memo" class="card memo">
+    <p>7NOW is growing quickly, and most of that growth runs through store shelves. When a store cannot find an item the app showed as available, the customer pays first, then has to notice the problem and report it within 24 hours to get a refund. We propose a pick-time flow that shows customers how reliable availability is, lets store staff resolve exceptions in a few taps, and refunds store-caused misses automatically. AI decides which items need a person's attention. It does not replace that person.</p>
+
+    <div>
+      <h2>Why this matters to 7-Eleven now</h2>
+      <p>The November 2026 investor materials point the same way. 7NOW's H1 2026 gross sales were $550 million, up 15.6%, against a full-year target of $1.1 billion. In Australia, orders per store per day rose from 7.1 in February 2024 to 20.0 in August 2026, and the group lists improving productivity with AI under its Smart Operation pillar. In Australia, part of 7NOW's growth has come from freshly prepared products such as pizza. Each of these raises the number of picks a store has to get right.</p>
+    </div>
+
+    <div>
+      <h2>What the customer experiences</h2>
+      <p>The 7NOW terms say availability is not guaranteed and that substitutions may be made. A missing item is refunded only if it is reported within 24 hours of the expected delivery. Reviews describe a consistent pattern: items shown as available at checkout that are missing at pick, orders cancelled late, and refunds that take five to ten business days. The cart shows prices, calories and promotions but no stock levels, so customers cannot judge how reliable an item's availability is.</p>
+    </div>
+
+    <div>
+      <h2>What the store experiences</h2>
+      <p>The store-side process is not documented publicly, and we did not have store access or internal data. The likely pressure points are a stock count that lags sales, fresh and made-to-order items that have no fixed count, and picking work that rises at peak hours. A 2021 franchisee survey reported tight staffing. That is old, and we have not verified it for today.</p>
+    </div>
+
+    <div>
+      <h2>Evidence and how much weight we give it</h2>
+      <div class="list" style="max-height:none;gap:0">
+        <div class="row" style="font-size:13px;font-weight:700;color:#6b6b6b;border-bottom:1px solid #e5e1d8;padding-bottom:6px"><div style="flex:2.2">Source</div><div style="flex:3">What it shows</div><div style="flex:1.2">Weight</div></div>
+        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">7NOW terms of use (December 2026)</div><div style="flex:3">Availability not guaranteed; 24-hour window for missing items; cancellation windows</div><div style="flex:1.2">High, primary</div></div>
+        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">7-Eleven investor materials (November 2026)</div><div style="flex:3">AI productivity priority; 7NOW growth; Australia orders per store per day</div><div style="flex:1.2">High, company-stated</div></div>
+        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">7NOW cart page (observed)</div><div style="flex:3">Substitution setting exists; no stock levels shown</div><div style="flex:1.2">High, direct</div></div>
+        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">Customer reviews (Trustpilot, Pissed Consumer, App Store)</div><div style="flex:3">Missing items at pick, late cancellations, slow refunds</div><div style="flex:1.2">Medium; self-selected, skews negative</div></div>
+        <div class="row" style="font-size:14px;padding:6px 0"><div style="flex:2.2">Franchisee staffing survey (2021)</div><div style="flex:3">Tight store staffing</div><div style="flex:1.2">Low; dated</div></div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Working hypothesis</h2>
+      <p>Most misses come from stale or estimated stock data, especially for fresh items, with peak-hour picking as a second cause. This is an assumption. We would test it first with 90 days of order data, comparing misses by item type and by hour, before any store pilot.</p>
+    </div>
+
+    <div>
+      <h2>Options considered</h2>
+      <p>We first considered a general store copilot, an onboarding redesign, support for franchise readiness, and a customer identity layer. The copilot had no evidence behind it. The onboarding case rested on anecdote. Franchise readiness is real but is a larger program, and the pick-time flow helps it too. Customer identity is already on 7-Eleven's roadmap. The pick-time problem had the most direct evidence and the clearest measures.</p>
+    </div>
+
+    <div>
+      <h2>Proposal</h2>
+      <p>The flow works as one order across two screens.</p>
+      <p><em>Customer.</em> Availability is shown before checkout. After the pick, each item shows its final status: delivered, swapped, or not delivered with a refund. A swap is made only when the customer accepts it.</p>
+      <p><em>Store.</em> The picker sees the whole order, but only items that need a decision are flagged. Found is one tap. Every other outcome is one of three choices: not found, check the back room, or offer a swap.</p>
+      <p><em>Refunds.</em> A store-caused miss is refunded when the store records it, without a customer report.</p>
+      <p>AI is used in four places: scoring how likely an item is to be on the shelf, suggesting where to look for an item that is not found, ranking swaps from the customer's purchase history for approval, and building a daily count list for the items most likely to be wrong. A weekly summary for managers explains patterns in plain language. The system never changes prices or promotions.</p>
+    </div>
+
+    <div>
+      <h2>System design</h2>
+      <p>1. The picker tablet sends one update per item: found, not found, back room, or swap.</p>
+      <p>2. The inventory feed sends stock counts.</p>
+      <p>3. The customer app sends accept or decline on swaps.</p>
+      <p><strong>When an item is not found:</strong> the refund is sent automatically, the customer is told, and the store's stock score for that item drops until the next count.</p>
+      <p><strong>When a swap is offered:</strong> the customer has a time limit to answer. No answer means a refund.</p>
+      <p><strong>Open for engineering:</strong> do picks go straight to orders? Is the stock feed fast enough? Can refunds run in the background?</p>
+    </div>
+
+    <div>
+      <h2>AI evaluation plan</h2>
+      <p>1. Test offline before any store uses it, on 90 days of pick data, keeping the last 30 days for checking.</p>
+      <p>2. Main goal: catch most real misses (recall).</p>
+      <p>3. Keep false alarms low (precision).</p>
+      <p>4. A score of 60% should mean found about 60% of the time.</p>
+      <p>5. It must beat a simple rule that uses only how old the count is.</p>
+      <p>6. Check results by item type and by hour.</p>
+      <p>7. Each week, check the manager summary numbers against the data.</p>
+      <p><strong>Stop rule, agreed up front:</strong> if it underperforms for two weeks in a row, go back to simple rules.</p>
+    </div>
+
+    <div>
+      <h2>Measures</h2>
+      <p>Cancellations per 1,000 orders, split by cause. Time from miss to refund. Support contacts per 1,000 orders. Miss rate by confidence band. Picker seconds per item, as a guardrail. Checkout conversion, as a second guardrail, to see whether showing lower availability costs orders.</p>
+    </div>
+
+    <div>
+      <h2>Rollout</h2>
+      <p>Weeks 1 to 4: pull order data and observe five to eight stores. Weeks 5 to 8: pilot in ten Dallas–Fort Worth stores against matched control stores. Weeks 9 to 12: decide whether to expand, using stop rules agreed before the pilot starts.</p>
+    </div>
+
+    <div>
+      <h2>Risks and open questions</h2>
+      <p>Found-by-default could hide real misses; the pilot should compare misses on default-found items with misses on reviewed items. We do not yet know whether store staff record missing items in a system the app can read. If they do not, the first build is that data capture. Automatic refunds need a fraud and refund-policy review with finance. The AI scores and thresholds are illustrative until tested on real order data.</p>
+    </div>
+
+    <div class="src">
+      <h2 style="font-size:14px;color:#1b1b1b">Sources</h2>
+      <p>7NOW terms of use: https://www.7-eleven.com/legal/terms</p>
+      <p>7NOW on the App Store: https://apps.apple.com/us/app/7now-food-drinks-delivery/id1316244211</p>
+      <p>7-Eleven, 2026 investor materials (November 2026, 7-Eleven International deck): https://www.7andi.com/en/ir/file/library/ks/pdf/2026_1106kse_06.pdf</p>
+      <p>Seven &amp; i Holdings investor day index: https://www.7andi.com/en/ir/library/irday/202702.html</p>
+    </div>
+  </section>
+
+  <!-- PROTOTYPE -->
+  <section id="proto" class="hidden" style="display:flex;flex-direction:column;gap:24px">
+    <p style="font-size:17px;line-height:1.55;max-width:840px;margin:0;color:#3d3d3d">One order, two screens. Everything the picker does shows up on the customer's screen as a final status. Likely-found items are picked automatically. Check items need a person. Swaps need the customer's answer. Scores are illustrative.</p>
+
+    <div class="ctl">
+      <span style="font-weight:600">Store's last count:</span>
+      <button class="btn" id="cycleAge"></button>
+      <span style="font-weight:600;margin-left:10px">Customer accepts swaps:</span>
+      <button class="btn" id="toggleSwaps"></button>
+      <button class="btn" id="reset">Reset both screens</button>
+    </div>
+
+    <div class="grid2">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="label">CUSTOMER · 7NOW APP</div>
+        <div class="panel">
+          <div class="row"><span style="font-size:18px;font-weight:700">7NOW · Your order</span><span class="sub" id="custUnits"></span></div>
+          <div style="background:#f3f8f4;border:1px solid #cfe5d7;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4">Items that are out of stock may be substituted. <span style="color:#00703c;font-weight:700">Manage substitutions</span></div>
+          <div style="font-size:14px;font-weight:700" id="custStatus"></div>
+          <div style="height:8px;background:#eee8dc;border-radius:999px;overflow:hidden"><div id="progress" style="height:8px;background:#00703c;width:0"></div></div>
+          <div style="font-size:13px;color:#3d3d3d;line-height:1.5" id="custDetail"></div>
+          <div style="background:#f6f4ef;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:13px;font-weight:700;color:#3d3d3d">Updates from your picker</div>
+            <div id="custChanged" style="display:flex;flex-direction:column;gap:4px"></div>
+            <div class="sub" id="custChangedTxt"></div>
+          </div>
+          <div class="cust-list" id="custRows"></div>
+          <div style="border-top:2px solid #1b1b1b;padding-top:10px;display:flex;flex-direction:column;gap:4px;font-size:14px">
+            <div class="row"><span>Items to deliver</span><span id="deliverTxt" style="font-variant-numeric:tabular-nums"></span></div>
+            <div class="row"><span>Refunded (not delivered)</span><span id="refundTxt" style="font-variant-numeric:tabular-nums"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="label">STORE PICKER · TABLET</div>
+        <div class="panel">
+          <div class="row"><span style="font-size:18px;font-weight:700">Order 4821</span><span class="sub" id="pickedTxt"></span></div>
+          <div style="background:#f6f4ef;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5"><strong id="checkTxt"></strong><br>Likely-found items are picked automatically. Check items need a Found tap or a problem report.</div>
+          <div class="list" id="storeRows"></div>
+          <button class="complete" id="complete"></button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.6">
+      <h2 style="margin:0;font-size:20px">How the two screens stay in sync</h2>
+      <div><strong>Found:</strong> customer shows "Will be delivered" with the line total.</div>
+      <div><strong>Not found:</strong> customer shows "Not found. Won't be delivered" and the refund.</div>
+      <div><strong>Swap offered:</strong> customer gets the substitute with Accept or Decline. Accept delivers the swap; Decline refunds the item.</div>
+      <div><strong>Checking back room:</strong> customer sees "Checking the back room" until the picker answers.</div>
+    </section>
+  </section>
+
+  <div id="sheet" class="sheet hidden">
+    <div style="font-size:16px;font-weight:700" id="sheetName"></div>
+    <div style="font-size:13px;color:#cfcac0;line-height:1.45" id="sheetTip"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="sFound" style="background:#00703c">Found</button>
+      <button id="sNotFound" style="background:#c8102e">Not found</button>
+      <button id="sBack" style="background:#f6f4ef;color:#1b1b1b">Check back room</button>
+      <button id="sSwap" style="background:#1f4f8a">Offer swap</button>
+    </div>
+    <div class="row">
+      <button id="sUndo" class="plain">Undo, back to the AI status</button>
+      <button id="sClose" class="plain">Close</button>
+    </div>
+  </div>
+
+  <footer class="sub" style="line-height:1.6">Concept prepared for the Senior Digital Product Manager role (Irving, TX). Based on 7-Eleven's 2026 investor materials and public 7NOW terms. The AI scores are illustrative. No 7-Eleven internal data or systems are used.</footer>
+</div>
+
+<script>
+const ITEMS = [
+  {name:'Bottled water, 24 pk', unit:5.99, qty:1, shelf:'Aisle 3', base:0.9, hist:0, tip:'Backroom pallet logged 2 days ago. Check there first.', sub:null},
+  {name:'Family chips', unit:4.29, qty:1, shelf:'Aisle 2', base:0.9, hist:0, tip:'High stock.', sub:null},
+  {name:'Cola 2L', unit:2.79, qty:2, shelf:'Aisle 3', base:0.9, hist:0, tip:'High stock.', sub:null},
+  {name:'Paper towels, 6 roll', unit:8.49, qty:1, shelf:'Aisle 5', base:0.9, hist:0, tip:'High stock.', sub:null},
+  {name:'Energy drink, 16 oz', unit:3.29, qty:2, shelf:'Cooler 2', base:0.9, hist:0, tip:'Sold 6 units since the last count. Likely sold out.', sub:{name:'Other energy drink, 16 oz', price:3.29}},
+  {name:'Sparkling water, 12 pk', unit:5.49, qty:1, shelf:'Cooler 2', base:0.9, hist:0, tip:'High stock.', sub:null},
+  {name:'Whole milk, 1 gal', unit:3.49, qty:2, shelf:'Cooler 1', base:0.7, hist:0.2, tip:'This customer bought oat milk 3 times. Offer oat milk for approval.', sub:{name:'Oat milk, 64 oz', price:4.29}},
+  {name:'Oat milk, 64 oz', unit:4.29, qty:1, shelf:'Cooler 1', base:0.7, hist:0, tip:'Chilled. Confirm on the shelf.', sub:null},
+  {name:'Orange juice, 52 oz', unit:4.19, qty:1, shelf:'Cooler 1', base:0.7, hist:0, tip:'Chilled. Confirm on the shelf.', sub:null},
+  {name:'Yogurt cup', unit:1.69, qty:2, shelf:'Cooler 1', base:0.7, hist:0, tip:'Chilled. Confirm on the shelf.', sub:null},
+  {name:'Deli sandwich', unit:6.49, qty:1, shelf:'Hot case', base:0.5, hist:0, tip:'Hot case count is estimated. Check the case.', sub:{name:'Turkey wrap', price:6.19}},
+  {name:'Breakfast burrito', unit:4.49, qty:2, shelf:'Hot case', base:0.5, hist:0.1, tip:'Hot case count is estimated. Check the case.', sub:{name:'Egg and cheese sandwich', price:4.19}},
+  {name:'Pizza slice, made to order', unit:3.99, qty:1, shelf:'Hot case', base:0.3, hist:0.1, tip:'Made to order. Confirm the kitchen can make it.', sub:{name:'Cheese slice', price:3.49}},
+  {name:'Hot dog', unit:1.99, qty:1, shelf:'Roller grill', base:0.3, hist:0, tip:'Roller grill count is estimated. Confirm before marking found.', sub:{name:'Chicken taquito', price:2.29}},
+  {name:'Coffee, 16 oz', unit:1.99, qty:2, shelf:'Brew bar', base:0.3, hist:0, tip:'Made to order. Confirm the brew bar is running.', sub:null},
+  {name:'Bakery croissant', unit:2.49, qty:1, shelf:'Bakery', base:0.5, hist:0, tip:'Bakery count is estimated. Check the case.', sub:{name:'Muffin', price:2.19}},
+  {name:'Ice cream pint', unit:5.29, qty:1, shelf:'Freezer', base:0.9, hist:0, tip:'High stock.', sub:null},
+  {name:'Frozen burrito', unit:2.99, qty:1, shelf:'Freezer', base:0.9, hist:0, tip:'High stock.', sub:null},
+  {name:'Phone charger', unit:12.99, qty:1, shelf:'Counter', base:0.9, hist:0, tip:'High stock.', sub:null},
+  {name:'Lighter', unit:1.49, qty:1, shelf:'Counter', base:0.9, hist:0, tip:'High stock.', sub:null}
+];
+const AGES = [
+  {label:'5 min ago', penalty:0},
+  {label:'45 min ago', penalty:0.2},
+  {label:'3 hours ago', penalty:0.4}
+];
+const CHECK_BELOW = 0.6;
+const money = n => '$' + n.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const S = { tab: 'doc', age: 0, marks: {}, cust: {}, swaps: true, open: -1, done: false };
+
+function derive() {
+  const info = ITEMS.map((it, i) => {
+    const score = Math.max(0, it.base - AGES[S.age].penalty - it.hist);
+    const check = score < CHECK_BELOW;
+    const m = S.marks[i];
+    const c = S.cust[i];
+    const line = it.qty * it.unit;
+    let status = '', sFg = '#6b6b6b', group = 'work', amount = 0, strike = false, storeLabel = 'Likely found', sBg = '#eef6f1', sFgS = '#00703c';
+    if (m === 'missing') {
+      status = "Not found. Won't be delivered. Refund " + money(line); sFg = '#c8102e'; group = 'refund'; amount = line; strike = true;
+      storeLabel = 'Not found'; sBg = '#fbe9ec'; sFgS = '#c8102e';
+    } else if (m === 'sub') {
+      const sub = it.sub || { name: 'Substitute', price: it.unit };
+      const sline = it.qty * sub.price;
+      if (c === 'accept') {
+        status = 'Swap accepted. ' + sub.name + ' will be delivered.'; sFg = '#1f4f8a'; group = 'deliver'; amount = sline;
+        storeLabel = 'Swap accepted'; sBg = '#e8f0fb'; sFgS = '#1f4f8a';
+      } else if (c === 'decline') {
+        status = 'Swap declined. Not delivered. Refund ' + money(line); sFg = '#c8102e'; group = 'refund'; amount = line; strike = true;
+        storeLabel = 'Swap declined'; sBg = '#fbe9ec'; sFgS = '#c8102e';
+      } else {
+        status = 'Swap offered: ' + sub.name + ' at ' + money(sub.price) + ' each. Accept or decline.'; sFg = '#1f4f8a'; group = 'open';
+        storeLabel = 'Swap waiting for customer'; sBg = '#e8f0fb'; sFgS = '#1f4f8a';
+      }
+    } else if (m === 'back') {
+      status = 'Checking the back room. We will update you.'; sFg = '#8a5a00'; group = 'open';
+      storeLabel = 'Checking back room'; sBg = '#fdf3e1'; sFgS = '#8a5a00';
+    } else if (m === 'found' || (!m && S.done)) {
+      status = 'Will be delivered.'; sFg = '#00703c'; group = 'deliver'; amount = line;
+      storeLabel = 'Found'; sBg = '#eef6f1'; sFgS = '#00703c';
+    } else if (check) {
+      status = 'Being checked.'; sFg = '#8a5a00'; group = 'open';
+      storeLabel = 'Check'; sBg = '#fff1a8'; sFgS = '#5a4a00';
+    } else {
+      status = 'Waiting to be picked.'; sFg = '#6b6b6b'; group = 'work';
+    }
+    return { i, it, m, c, check, line, amount, group, status, sFg, strike, storeLabel, sBg, sFgS,
+      needsAction: check && !m, pct: Math.round(score * 100) + '%', isSwapOffer: m === 'sub' && !c };
+  });
+  return info;
+}
+
+function render() {
+  document.getElementById('memo').classList.toggle('hidden', S.tab !== 'doc');
+  document.getElementById('proto').classList.toggle('hidden', S.tab !== 'proto');
+  document.getElementById('tab-doc').classList.toggle('on', S.tab === 'doc');
+  document.getElementById('tab-proto').classList.toggle('on', S.tab === 'proto');
+  if (S.tab !== 'proto') return;
+
+  const info = derive();
+  let deliverTotal = 0, refundTotal = 0, deliverUnits = 0, openCount = 0, checkOpen = 0, units = 0, resolved = 0;
+  info.forEach(x => {
+    units += x.it.qty;
+    if (x.group === 'deliver') { deliverTotal += x.amount; deliverUnits += x.it.qty; resolved++; }
+    if (x.group === 'refund') { refundTotal += x.amount; resolved++; }
+    if (x.group === 'open') openCount++;
+    if (x.needsAction) checkOpen++;
+  });
+  const total = ITEMS.length;
+
+  document.getElementById('cycleAge').textContent = AGES[S.age].label;
+  document.getElementById('toggleSwaps').textContent = S.swaps ? 'Yes' : 'No';
+  document.getElementById('custUnits').textContent = units + ' units · ' + total + ' items';
+  document.getElementById('progress').style.width = Math.round(resolved / total * 100) + '%';
+  document.getElementById('deliverTxt').textContent = deliverUnits + ' unit(s) · ' + money(deliverTotal);
+  document.getElementById('refundTxt').textContent = money(refundTotal);
+  document.getElementById('pickedTxt').textContent = resolved + ' of ' + total + ' resolved';
+  document.getElementById('checkTxt').textContent = checkOpen === 0 ? 'Nothing left to check.' : checkOpen + ' item(s) need a Found tap or a problem report before this order can complete.';
+
+  if (S.done) {
+    document.getElementById('custStatus').textContent = openCount > 0 ? openCount + ' item(s) still waiting on you.' : 'Your order is ready for delivery.';
+    document.getElementById('custDetail').textContent = 'Delivering ' + deliverUnits + ' unit(s). Refunds: ' + money(refundTotal) + '.';
+  } else {
+    document.getElementById('custStatus').textContent = resolved + ' of ' + total + ' items confirmed so far.';
+    document.getElementById('custDetail').textContent = openCount > 0 ? openCount + ' item(s) need your answer or are being checked.' : 'We will update each item as it is picked.';
+  }
+
+  const changed = info.filter(x => x.m !== undefined);
+  document.getElementById('custChanged').innerHTML = changed.map(x =>
+    '<div style="font-size:14px;line-height:1.45;color:' + x.sFg + '"><strong>' + esc(x.it.name) + ':</strong> ' + esc(x.status) + '</div>').join('');
+  document.getElementById('custChangedTxt').textContent = changed.length === 0
+    ? 'No changes yet. Each item the picker acts on will appear here.'
+    : changed.length + ' item(s) changed by the picker.';
+
+  document.getElementById('custRows').innerHTML = info.map(x => {
+    const strike = x.strike ? 'text-decoration:line-through;color:#8a8a8a;' : '';
+    const swap = x.isSwapOffer ? '<div style="display:flex;gap:8px"><button class="btn-accept" data-accept="' + x.i + '">Accept swap</button><button class="btn-decline" data-decline="' + x.i + '">Decline, refund me</button></div>' : '';
+    return '<div style="padding:10px 0;border-bottom:1px solid #f3efe6;display:flex;flex-direction:column;gap:4px">'
+      + '<div class="row" style="font-size:14px"><div style="' + strike + '"><span style="font-weight:600">' + esc(x.it.name) + '</span><div class="sub">' + x.it.qty + ' × ' + money(x.it.unit) + '</div></div>'
+      + '<span style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;' + strike + '">' + money(x.line) + '</span></div>'
+      + '<div style="font-size:13px;font-weight:600;color:' + x.sFg + '">' + esc(x.status) + '</div>' + swap + '</div>';
+  }).join('');
+
+  document.getElementById('storeRows').innerHTML = info.map(x =>
+    '<div class="row" style="padding:10px 0;border-bottom:1px solid #f3efe6">'
+    + '<div><div style="font-weight:600;font-size:15px">' + esc(x.it.name) + ' <span class="sub" style="font-size:13px">× ' + x.it.qty + '</span></div>'
+    + '<div class="sub">' + esc(x.it.shelf) + ' · ' + x.it.qty + ' × ' + money(x.it.unit) + ' · AI ' + x.pct + '</div></div>'
+    + '<div style="display:flex;gap:6px;align-items:center">'
+    + '<span class="pill" style="background:' + x.sBg + ';color:' + x.sFgS + '">' + esc(x.storeLabel) + '</span>'
+    + (x.needsAction ? '<button class="btn-go" data-found="' + x.i + '">Found</button>' : '')
+    + '<button class="btn-s" data-open="' + x.i + '">' + (x.m ? 'Change' : 'Problem') + '</button>'
+    + '</div></div>').join('');
+
+  const comp = document.getElementById('complete');
+  comp.style.background = (checkOpen === 0 && !S.done) ? '#00703c' : '#8a8a8a';
+  comp.textContent = S.done ? 'Order completed' : (checkOpen === 0 ? 'Complete pick' : 'Resolve ' + checkOpen + ' check(s) first');
+
+  const sheet = document.getElementById('sheet');
+  if (S.open >= 0) {
+    const sel = ITEMS[S.open];
+    const selM = S.marks[S.open];
+    sheet.classList.remove('hidden');
+    document.getElementById('sheetName').textContent = sel.name;
+    document.getElementById('sheetTip').textContent = sel.tip;
+    document.getElementById('sFound').classList.toggle('hidden', selM !== 'back');
+    document.getElementById('sBack').classList.toggle('hidden', selM === 'back');
+    document.getElementById('sSwap').classList.toggle('hidden', !(S.swaps && sel.sub && selM !== 'back'));
+    document.getElementById('sUndo').classList.toggle('hidden', !selM);
+  } else {
+    sheet.classList.add('hidden');
+  }
+}
+
+function markItem(i, v) { const nc = { ...S.cust }; delete nc[i]; S.marks = { ...S.marks, [i]: v }; S.cust = nc; S.open = -1; render(); }
+function clearItem(i) { const nm = { ...S.marks }; delete nm[i]; const nc = { ...S.cust }; delete nc[i]; S.marks = nm; S.cust = nc; S.open = -1; render(); }
+
+document.getElementById('tab-doc').onclick = () => { S.tab = 'doc'; render(); };
+document.getElementById('tab-proto').onclick = () => { S.tab = 'proto'; render(); };
+document.getElementById('cycleAge').onclick = () => { S.age = (S.age + 1) % AGES.length; S.done = false; render(); };
+document.getElementById('toggleSwaps').onclick = () => { S.swaps = !S.swaps; render(); };
+document.getElementById('reset').onclick = () => { S.age = 0; S.marks = {}; S.cust = {}; S.swaps = true; S.open = -1; S.done = false; render(); };
+document.getElementById('complete').onclick = () => {
+  const info = derive();
+  if (info.some(x => x.needsAction)) return;
+  S.done = true; S.open = -1; render();
+};
+document.getElementById('sFound').onclick = () => markItem(S.open, 'found');
+document.getElementById('sNotFound').onclick = () => markItem(S.open, 'missing');
+document.getElementById('sBack').onclick = () => markItem(S.open, 'back');
+document.getElementById('sSwap').onclick = () => markItem(S.open, 'sub');
+document.getElementById('sUndo').onclick = () => clearItem(S.open);
+document.getElementById('sClose').onclick = () => { S.open = -1; render(); };
+
+document.getElementById('proto').addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.found !== undefined) markItem(+t.dataset.found, 'found');
+  else if (t.dataset.open !== undefined) { S.open = +t.dataset.open; render(); }
+  else if (t.dataset.accept !== undefined) { S.cust = { ...S.cust, [+t.dataset.accept]: 'accept' }; render(); }
+  else if (t.dataset.decline !== undefined) { S.cust = { ...S.cust, [+t.dataset.decline]: 'decline' }; render(); }
+});
+
+render();
+</script>
+</body>
+</html>
