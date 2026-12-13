@@ -56,108 +56,12 @@
   </header>
 
   <div class="tabs">
-    <button class="tab" id="tab-doc">1 · Product memo</button>
-    <button class="tab" id="tab-proto">2 · Prototype</button>
+    <button class="tab" id="tab-proto">1 · Prototype</button>
+    <button class="tab" id="tab-doc">2 · Product memo</button>
   </div>
 
-  <!-- MEMO -->
-  <section id="memo" class="card memo">
-    <p>7NOW is growing quickly, and most of that growth runs through store shelves. When a store cannot find an item the app showed as available, the customer pays first, then has to notice the problem and report it within 24 hours to get a refund. We propose a pick-time flow that shows customers how reliable availability is, lets store staff resolve exceptions in a few taps, and refunds store-caused misses automatically. AI decides which items need a person's attention. It does not replace that person.</p>
-
-    <div>
-      <h2>Why this matters to 7-Eleven now</h2>
-      <p>The November 2026 investor materials point the same way. 7NOW's H1 2026 gross sales were $550 million, up 15.6%, against a full-year target of $1.1 billion. In Australia, orders per store per day rose from 7.1 in February 2024 to 20.0 in August 2026, and the group lists improving productivity with AI under its Smart Operation pillar. In Australia, part of 7NOW's growth has come from freshly prepared products such as pizza. Each of these raises the number of picks a store has to get right.</p>
-    </div>
-
-    <div>
-      <h2>What the customer experiences</h2>
-      <p>The 7NOW terms say availability is not guaranteed and that substitutions may be made. A missing item is refunded only if it is reported within 24 hours of the expected delivery. Reviews describe a consistent pattern: items shown as available at checkout that are missing at pick, orders cancelled late, and refunds that take five to ten business days. The cart shows prices, calories and promotions but no stock levels, so customers cannot judge how reliable an item's availability is.</p>
-    </div>
-
-    <div>
-      <h2>What the store experiences</h2>
-      <p>The store-side process is not documented publicly, and we did not have store access or internal data. The likely pressure points are a stock count that lags sales, fresh and made-to-order items that have no fixed count, and picking work that rises at peak hours. A 2021 franchisee survey reported tight staffing. That is old, and we have not verified it for today.</p>
-    </div>
-
-    <div>
-      <h2>Evidence and how much weight we give it</h2>
-      <div class="list" style="max-height:none;gap:0">
-        <div class="row" style="font-size:13px;font-weight:700;color:#6b6b6b;border-bottom:1px solid #e5e1d8;padding-bottom:6px"><div style="flex:2.2">Source</div><div style="flex:3">What it shows</div><div style="flex:1.2">Weight</div></div>
-        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">7NOW terms of use (December 2026)</div><div style="flex:3">Availability not guaranteed; 24-hour window for missing items; cancellation windows</div><div style="flex:1.2">High, primary</div></div>
-        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">7-Eleven investor materials (November 2026)</div><div style="flex:3">AI productivity priority; 7NOW growth; Australia orders per store per day</div><div style="flex:1.2">High, company-stated</div></div>
-        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">7NOW cart page (observed)</div><div style="flex:3">Substitution setting exists; no stock levels shown</div><div style="flex:1.2">High, direct</div></div>
-        <div class="row" style="font-size:14px;padding:6px 0;border-bottom:1px solid #f1ede4"><div style="flex:2.2">Customer reviews (Trustpilot, Pissed Consumer, App Store)</div><div style="flex:3">Missing items at pick, late cancellations, slow refunds</div><div style="flex:1.2">Medium; self-selected, skews negative</div></div>
-        <div class="row" style="font-size:14px;padding:6px 0"><div style="flex:2.2">Franchisee staffing survey (2021)</div><div style="flex:3">Tight store staffing</div><div style="flex:1.2">Low; dated</div></div>
-      </div>
-    </div>
-
-    <div>
-      <h2>Working hypothesis</h2>
-      <p>Most misses come from stale or estimated stock data, especially for fresh items, with peak-hour picking as a second cause. This is an assumption. We would test it first with 90 days of order data, comparing misses by item type and by hour, before any store pilot.</p>
-    </div>
-
-    <div>
-      <h2>Options considered</h2>
-      <p>We first considered a general store copilot, an onboarding redesign, support for franchise readiness, and a customer identity layer. The copilot had no evidence behind it. The onboarding case rested on anecdote. Franchise readiness is real but is a larger program, and the pick-time flow helps it too. Customer identity is already on 7-Eleven's roadmap. The pick-time problem had the most direct evidence and the clearest measures.</p>
-    </div>
-
-    <div>
-      <h2>Proposal</h2>
-      <p>The flow works as one order across two screens.</p>
-      <p><em>Customer.</em> Availability is shown before checkout. After the pick, each item shows its final status: delivered, swapped, or not delivered with a refund. A swap is made only when the customer accepts it.</p>
-      <p><em>Store.</em> The picker sees the whole order, but only items that need a decision are flagged. Found is one tap. Every other outcome is one of three choices: not found, check the back room, or offer a swap.</p>
-      <p><em>Refunds.</em> A store-caused miss is refunded when the store records it, without a customer report.</p>
-      <p>AI is used in four places: scoring how likely an item is to be on the shelf, suggesting where to look for an item that is not found, ranking swaps from the customer's purchase history for approval, and building a daily count list for the items most likely to be wrong. A weekly summary for managers explains patterns in plain language. The system never changes prices or promotions.</p>
-    </div>
-
-    <div>
-      <h2>System design</h2>
-      <p>1. The picker tablet sends one update per item: found, not found, back room, or swap.</p>
-      <p>2. The inventory feed sends stock counts.</p>
-      <p>3. The customer app sends accept or decline on swaps.</p>
-      <p><strong>When an item is not found:</strong> the refund is sent automatically, the customer is told, and the store's stock score for that item drops until the next count.</p>
-      <p><strong>When a swap is offered:</strong> the customer has a time limit to answer. No answer means a refund.</p>
-      <p><strong>Open for engineering:</strong> do picks go straight to orders? Is the stock feed fast enough? Can refunds run in the background?</p>
-    </div>
-
-    <div>
-      <h2>AI evaluation plan</h2>
-      <p>1. Test offline before any store uses it, on 90 days of pick data, keeping the last 30 days for checking.</p>
-      <p>2. Main goal: catch most real misses (recall).</p>
-      <p>3. Keep false alarms low (precision).</p>
-      <p>4. A score of 60% should mean found about 60% of the time.</p>
-      <p>5. It must beat a simple rule that uses only how old the count is.</p>
-      <p>6. Check results by item type and by hour.</p>
-      <p>7. Each week, check the manager summary numbers against the data.</p>
-      <p><strong>Stop rule, agreed up front:</strong> if it underperforms for two weeks in a row, go back to simple rules.</p>
-    </div>
-
-    <div>
-      <h2>Measures</h2>
-      <p>Cancellations per 1,000 orders, split by cause. Time from miss to refund. Support contacts per 1,000 orders. Miss rate by confidence band. Picker seconds per item, as a guardrail. Checkout conversion, as a second guardrail, to see whether showing lower availability costs orders.</p>
-    </div>
-
-    <div>
-      <h2>Rollout</h2>
-      <p>Weeks 1 to 4: pull order data and observe five to eight stores. Weeks 5 to 8: pilot in ten Dallas–Fort Worth stores against matched control stores. Weeks 9 to 12: decide whether to expand, using stop rules agreed before the pilot starts.</p>
-    </div>
-
-    <div>
-      <h2>Risks and open questions</h2>
-      <p>Found-by-default could hide real misses; the pilot should compare misses on default-found items with misses on reviewed items. We do not yet know whether store staff record missing items in a system the app can read. If they do not, the first build is that data capture. Automatic refunds need a fraud and refund-policy review with finance. The AI scores and thresholds are illustrative until tested on real order data.</p>
-    </div>
-
-    <div class="src">
-      <h2 style="font-size:14px;color:#1b1b1b">Sources</h2>
-      <p>7NOW terms of use: https://www.7-eleven.com/legal/terms</p>
-      <p>7NOW on the App Store: https://apps.apple.com/us/app/7now-food-drinks-delivery/id1316244211</p>
-      <p>7-Eleven, 2026 investor materials (November 2026, 7-Eleven International deck): https://www.7andi.com/en/ir/file/library/ks/pdf/2026_1106kse_06.pdf</p>
-      <p>Seven &amp; i Holdings investor day index: https://www.7andi.com/en/ir/library/irday/202702.html</p>
-    </div>
-  </section>
-
   <!-- PROTOTYPE -->
-  <section id="proto" class="hidden" style="display:flex;flex-direction:column;gap:24px">
+  <section id="proto" style="display:flex;flex-direction:column;gap:24px">
     <p style="font-size:17px;line-height:1.55;max-width:840px;margin:0;color:#3d3d3d">One order, two screens. Everything the picker does shows up on the customer's screen as a final status. Likely-found items are picked automatically. Check items need a person. Swaps need the customer's answer. Scores are illustrative.</p>
 
     <div class="ctl">
@@ -210,6 +114,140 @@
     </section>
   </section>
 
+  <!-- MEMO -->
+  <section id="memo" class="hidden" style="display:flex;flex-direction:column;gap:20px">
+
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:20px">The problem in one line</h2>
+      <p style="margin:0;font-size:16px">A store can't find an item the app showed as available. The customer has already paid, and must report it within 24 hours to get a refund.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 14px;font-size:18px">The pick-time flow</h2>
+      <svg viewBox="0 0 900 150" width="100%" role="img" aria-label="Flow: customer checks out, picker marks item, found or not found, refund and status update" style="display:block">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b6b6b"/></marker></defs>
+        <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">
+          <rect x="10" y="40" width="150" height="70" rx="12" fill="#f3f8f4" stroke="#cfe5d7"/>
+          <text x="85" y="70" text-anchor="middle" font-weight="700" fill="#1b1b1b">Customer</text>
+          <text x="85" y="92" text-anchor="middle" fill="#3d3d3d" font-size="12">sees stock status</text>
+          <line x1="160" y1="75" x2="200" y2="75" stroke="#6b6b6b" stroke-width="2" marker-end="url(#ar)"/>
+          <rect x="205" y="40" width="150" height="70" rx="12" fill="#f6f4ef" stroke="#d9d4c8"/>
+          <text x="280" y="70" text-anchor="middle" font-weight="700" fill="#1b1b1b">Picker</text>
+          <text x="280" y="92" text-anchor="middle" fill="#3d3d3d" font-size="12">marks only exceptions</text>
+          <line x1="355" y1="75" x2="395" y2="75" stroke="#6b6b6b" stroke-width="2" marker-end="url(#ar)"/>
+          <rect x="400" y="40" width="130" height="70" rx="35" fill="#fff" stroke="#1b1b1b"/>
+          <text x="465" y="75" text-anchor="middle" font-weight="700" fill="#1b1b1b">Found?</text>
+          <text x="465" y="95" text-anchor="middle" fill="#6b6b6b" font-size="12">one tap or a choice</text>
+          <line x1="530" y1="60" x2="570" y2="40" stroke="#00703c" stroke-width="2" marker-end="url(#ar)"/>
+          <line x1="530" y1="90" x2="570" y2="110" stroke="#c8102e" stroke-width="2" marker-end="url(#ar)"/>
+          <rect x="575" y="10" width="200" height="50" rx="10" fill="#eef6f1" stroke="#cfe5d7"/>
+          <text x="675" y="31" text-anchor="middle" font-weight="700" fill="#00703c">Found</text>
+          <text x="675" y="48" text-anchor="middle" fill="#3d3d3d" font-size="12">delivered, line total shown</text>
+          <rect x="575" y="92" width="200" height="50" rx="10" fill="#fbe9ec" stroke="#f2c4cc"/>
+          <text x="675" y="113" text-anchor="middle" font-weight="700" fill="#c8102e">Not found</text>
+          <text x="675" y="130" text-anchor="middle" fill="#3d3d3d" font-size="12">refund sent automatically</text>
+          <line x1="780" y1="117" x2="815" y2="117" stroke="#6b6b6b" stroke-width="2" marker-end="url(#ar)"/>
+          <rect x="820" y="92" width="72" height="50" rx="10" fill="#fff" stroke="#d9d4c8"/>
+          <text x="856" y="112" text-anchor="middle" font-weight="700" font-size="12" fill="#1b1b1b">Stock</text>
+          <text x="856" y="128" text-anchor="middle" font-size="11" fill="#6b6b6b">lowered</text>
+        </g>
+      </svg>
+      <p style="margin:12px 0 0;font-size:13px;color:#6b6b6b">A swap is a third outcome: the customer accepts or declines. No answer before the time limit means a refund.</p>
+    </div>
+
+    <div class="grid2" style="gap:20px">
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:16px">Why now</h2>
+        <svg viewBox="0 0 400 230" width="100%" role="img" aria-label="Bar chart: 7NOW orders per store per day in Australia, 7.1 in Feb 2024, 16.3 in Feb 2025, 20.0 in Aug 2026" style="display:block">
+          <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">
+            <line x1="40" y1="190" x2="390" y2="190" stroke="#d9d4c8"/>
+            <rect x="80" y="136.75" width="70" height="53.25" rx="6" fill="#00703c"/>
+            <rect x="180" y="67.75" width="70" height="122.25" rx="6" fill="#00703c"/>
+            <rect x="280" y="40.0" width="70" height="150.0" rx="6" fill="#c8102e"/>
+            <text x="115" y="130.75" text-anchor="middle" font-weight="700" fill="#1b1b1b">7.1</text>
+            <text x="215" y="61.75" text-anchor="middle" font-weight="700" fill="#1b1b1b">16.3</text>
+            <text x="315" y="34.0" text-anchor="middle" font-weight="700" fill="#1b1b1b">20.0</text>
+            <text x="115" y="212" text-anchor="middle" fill="#3d3d3d">Feb 2024</text>
+            <text x="215" y="212" text-anchor="middle" fill="#3d3d3d">Feb 2025</text>
+            <text x="315" y="212" text-anchor="middle" fill="#3d3d3d">Aug 2026</text>
+          </g>
+        </svg>
+        <p style="margin:8px 0 0;font-size:13px;color:#3d3d3d">Orders per store per day, 7-Eleven Australia, from the November 2026 investor deck. Demand per store nearly tripled in two and a half years.</p>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-size:16px">Scale, from 7-Eleven's own numbers</h2>
+        <div><div style="font-size:28px;font-weight:700">$550M</div><div style="font-size:13px;color:#3d3d3d">7NOW gross sales, H1 2026, up 15.6%</div></div>
+        <div><div style="font-size:28px;font-weight:700">$1.1B</div><div style="font-size:13px;color:#3d3d3d">7NOW full-year target</div></div>
+        <div><div style="font-size:28px;font-weight:700">AI</div><div style="font-size:13px;color:#3d3d3d">Named as a productivity priority under Smart Operation</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px">What the evidence says</h2>
+      <div class="grid2" style="gap:14px">
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><strong>Customer</strong><span>Items show as available, then go missing at pick. Refunds need a report within 24 hours (7NOW terms).</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><strong>Cart</strong><span>Substitutions exist, but no stock levels are shown (observed).</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><strong>Reviews</strong><span>Repeated missing-item and slow-refund complaints. Self-selected, so used for direction, not rates.</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><strong>Unknown</strong><span>How often misses happen, and what store staff do. No store data or access.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px">What we propose</h2>
+      <div class="grid2" style="gap:14px;grid-template-columns:repeat(3,1fr)">
+        <div style="background:#f3f8f4;border-radius:12px;padding:14px;font-size:14px"><strong>Customer</strong><div style="margin-top:6px;color:#3d3d3d">Honest availability before checkout. Clear final status after pick. Swaps only with consent.</div></div>
+        <div style="background:#f6f4ef;border-radius:12px;padding:14px;font-size:14px"><strong>Store</strong><div style="margin-top:6px;color:#3d3d3d">Only items that need a decision are flagged. Found is one tap. Three choices for exceptions.</div></div>
+        <div style="background:#e8f0fb;border-radius:12px;padding:14px;font-size:14px"><strong>AI</strong><div style="margin-top:6px;color:#3d3d3d">Scores stock likelihood, suggests where to look, ranks swaps. A person always decides.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px">Rollout</h2>
+      <div class="grid2" style="gap:12px;grid-template-columns:repeat(3,1fr)">
+        <div style="border-top:4px solid #00703c;padding-top:10px;font-size:14px"><strong>Weeks 1–4</strong><div style="color:#3d3d3d;margin-top:4px">Pull order data. Observe 5–8 stores.</div></div>
+        <div style="border-top:4px solid #00703c;padding-top:10px;font-size:14px"><strong>Weeks 5–8</strong><div style="color:#3d3d3d;margin-top:4px">Pilot in 10 Dallas–Fort Worth stores, against matched controls.</div></div>
+        <div style="border-top:4px solid #00703c;padding-top:10px;font-size:14px"><strong>Weeks 9–12</strong><div style="color:#3d3d3d;margin-top:4px">Expand or stop, using rules agreed before the pilot.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px">How we'd measure it</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span class="pill" style="background:#f6f4ef;color:#1b1b1b;font-size:13px;padding:6px 12px">Cancellations per 1,000 orders</span>
+        <span class="pill" style="background:#f6f4ef;color:#1b1b1b;font-size:13px;padding:6px 12px">Time from miss to refund</span>
+        <span class="pill" style="background:#f6f4ef;color:#1b1b1b;font-size:13px;padding:6px 12px">Support contacts per 1,000 orders</span>
+        <span class="pill" style="background:#f6f4ef;color:#1b1b1b;font-size:13px;padding:6px 12px">Miss rate by confidence band</span>
+        <span class="pill" style="background:#fff1a8;color:#5a4a00;font-size:13px;padding:6px 12px">Guardrail: picker seconds per item</span>
+        <span class="pill" style="background:#fff1a8;color:#5a4a00;font-size:13px;padding:6px 12px">Guardrail: checkout conversion</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px">AI evaluation</h2>
+      <div class="grid2" style="gap:12px;grid-template-columns:repeat(3,1fr);font-size:14px">
+        <div><strong>Test first</strong><div style="color:#3d3d3d">Offline, on 90 days of pick data, with the last 30 days held out.</div></div>
+        <div><strong>Must beat</strong><div style="color:#3d3d3d">A simple rule that uses only count age.</div></div>
+        <div><strong>Stop rule</strong><div style="color:#3d3d3d">Two weeks below baseline means back to simple rules.</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+      <h2 style="margin:0 0 4px;font-size:16px">Open risks</h2>
+      <div>Found-by-default could hide real misses. The pilot compares it against reviewed items.</div>
+      <div>We don't yet know whether store staff record misses in a system the app can read.</div>
+      <div>Automatic refunds need a fraud and refund-policy review.</div>
+      <div style="color:#6b6b6b">The AI scores and thresholds are illustrative until tested on real order data.</div>
+    </div>
+
+    <div class="src">
+      <strong style="font-size:13px;color:#1b1b1b">Sources</strong>
+      <p>7NOW terms of use: https://www.7-eleven.com/legal/terms</p>
+      <p>7NOW on the App Store: https://apps.apple.com/us/app/7now-food-drinks-delivery/id1316244211</p>
+      <p>7-Eleven 2026 investor materials (November 2026, International deck): https://www.7andi.com/en/ir/file/library/ks/pdf/2026_1106kse_06.pdf</p>
+      <p>Seven &amp; i Holdings investor day index: https://www.7andi.com/en/ir/library/irday/202702.html</p>
+    </div>
+  </section>
+
   <div id="sheet" class="sheet hidden">
     <div style="font-size:16px;font-weight:700" id="sheetName"></div>
     <div style="font-size:13px;color:#cfcac0;line-height:1.45" id="sheetTip"></div>
@@ -260,7 +298,7 @@ const CHECK_BELOW = 0.6;
 const money = n => '$' + n.toFixed(2);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const S = { tab: 'doc', age: 0, marks: {}, cust: {}, swaps: true, open: -1, done: false };
+const S = { tab: 'proto', age: 0, marks: {}, cust: {}, swaps: true, open: -1, done: false };
 
 function derive() {
   const info = ITEMS.map((it, i) => {
